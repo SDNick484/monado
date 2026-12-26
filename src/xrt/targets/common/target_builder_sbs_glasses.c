@@ -8,7 +8,6 @@
 
 #include "xrt/xrt_config_drivers.h"
 #include "xrt/xrt_prober.h"
-#include "xrt/xrt_tracking.h"
 #include "xrt/xrt_system.h"
 
 #include "util/u_misc.h"
@@ -67,8 +66,7 @@ sbs_glasses_open_system_impl(struct xrt_builder *xb,
 		return XRT_ERROR_DEVICE_CREATION_FAILED;
 	}
 
-	//! @todo Create a shared tracking origin on the system devices struct instead.
-	head->tracking_origin->type = XRT_TRACKING_TYPE_OTHER; // Just anything other then none.
+	// Keep the origin type NONE: the builder helper then puts the head at standing height and LOCAL at the head.
 
 	// Add to device list, which owns the device from here on.
 	xsysd->static_xdevs[xsysd->static_xdev_count++] = head;
