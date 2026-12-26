@@ -63,6 +63,10 @@ extern "C" {
 #define T_BUILDER_SIMULATED
 #endif
 
+#if defined(XRT_BUILD_DRIVER_SBS_GLASSES) || defined(XRT_DOXYGEN)
+#define T_BUILDER_SBS_GLASSES
+#endif
+
 #if defined(XRT_BUILD_DRIVER_SIMULAVR) || defined(XRT_DOXYGEN)
 #define T_BUILDER_SIMULAVR
 #endif
@@ -156,6 +160,14 @@ t_builder_remote_create(void);
  */
 struct xrt_builder *
 t_builder_rgb_tracking_create(void);
+#endif
+
+#ifdef T_BUILDER_SBS_GLASSES
+/*!
+ * Builder for @ref drv_sbs_glasses devices.
+ */
+struct xrt_builder *
+t_builder_sbs_glasses_create(void);
 #endif
 
 #ifdef T_BUILDER_SIMULATED

@@ -47,3 +47,26 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure -R 'tests_(pose|relation_history|sbs_glasses)'
+
+      # monado-cli test needs no GPU. Without SBS_GLASSES_ENABLE another
+      # builder takes over, so only the absence of the glasses is checked.
+      - name: Smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli=build/src/xrt/targets/cli/monado-cli
+
+          out_on=$(SBS_GLASSES_ENABLE=1 "$cli" test 2>&1) || { echo "$out_on"; exit 1; }
+          grep -F 'SBS Glasses (viture-pro-xr)' <<<"$out_on"
+
+          out_off=$("$cli" test 2>&1 || true)
+          # Make sure it got as far as device creation before checking for absence.
+          grep -F 'Creating system devices' <<<"$out_off"
+          if grep -F 'SBS Glasses' <<<"$out_off"; then exit 1; fi
+
+          SBS_GLASSES_ENABLE=1 SBS_GLASSES_DEVICE=xreal-air-2-pro "$cli" test 2>&1 \
+            | grep -F 'SBS Glasses (xreal-air-2-pro)'
+
+          # Bad settings fall back to the preset and still produce the device.
+          SBS_GLASSES_ENABLE=1 SBS_GLASSES_WIDTH=0 SBS_GLASSES_FOV_DIAG_DEG=200 SBS_GLASSES_DEVICE=no-such-glasses \
+            "$cli" test 2>&1 | grep -F 'SBS Glasses (viture-pro-xr)'

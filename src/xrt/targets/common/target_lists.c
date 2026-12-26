@@ -56,6 +56,10 @@
 #include "rokid/rokid_interface.h"
 #endif
 
+#ifdef XRT_BUILD_DRIVER_SBS_GLASSES
+#include "sbs_glasses/sbs_glasses_interface.h"
+#endif
+
 #ifdef XRT_BUILD_DRIVER_HYDRA
 #include "hydra/hydra_interface.h"
 #endif
@@ -123,6 +127,10 @@ xrt_builder_create_func_t target_builder_list[] = {
 #ifdef T_BUILDER_SIMULATED // High up to override any real hardware.
     t_builder_simulated_create,
 #endif // T_BUILDER_SIMULATED
+
+#ifdef T_BUILDER_SBS_GLASSES // High up to override any real hardware.
+    t_builder_sbs_glasses_create,
+#endif // T_BUILDER_SBS_GLASSES
 
 #ifdef XRT_BUILD_DRIVER_RIFT
     rift_builder_create,
