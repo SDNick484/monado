@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: BSL-1.0
+
+name: sbs-glasses
+
+on:
+  pull_request:
+  push:
+    branches:
+      - ci-github
+      - "sbs-glasses-*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      # git has to be present before the checkout, or there is no .git
+      # directory for CMake to read the revision from.
+      - name: Install build dependencies
+        run: >-
+          pacman -Syu --noconfirm --needed
+          base-devel cmake ninja git python
+          eigen cjson glslang
+          vulkan-headers vulkan-icd-loader
+          libusb libbsd systemd-libs
+          libxcb libx11 libxrandr
+          mesa libglvnd sdl2-compat
+
+      - uses: actions/checkout@v7
+
+      # The workspace belongs to the runner user, but the container is root.
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DXRT_BUILD_DRIVER_SBS_GLASSES=ON
+          -DXRT_HAVE_SYSTEM_CJSON=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -R 'tests_(pose|relation_history)'
