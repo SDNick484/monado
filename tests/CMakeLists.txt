@@ -36,6 +36,9 @@ set(tests
     tests_vector
     tests_worker
 	)
+if(XRT_BUILD_DRIVER_SBS_GLASSES)
+	list(APPEND tests tests_sbs_glasses)
+endif()
 if(XRT_HAVE_D3D11)
 	list(APPEND tests tests_aux_d3d_d3d11 tests_comp_client_d3d11)
 endif()
@@ -106,6 +109,12 @@ target_link_libraries(tests_pose PRIVATE aux_math)
 target_link_libraries(tests_quat_change_of_basis PRIVATE aux_math)
 target_link_libraries(tests_quat_swing_twist PRIVATE aux_math)
 target_link_libraries(tests_vec3_angle PRIVATE aux_math)
+
+if(XRT_BUILD_DRIVER_SBS_GLASSES)
+	target_link_libraries(
+		tests_sbs_glasses PRIVATE drv_sbs_glasses drv_includes xrt-interfaces aux_math
+		)
+endif()
 
 if(XRT_BUILD_DRIVER_HANDTRACKING)
 	target_link_libraries(

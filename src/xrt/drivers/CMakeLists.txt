@@ -72,6 +72,15 @@ if(XRT_BUILD_DRIVER_DEPTHAI)
 	list(APPEND ENABLED_DRIVERS depthai)
 endif()
 
+if(XRT_BUILD_DRIVER_SBS_GLASSES)
+	add_library(
+		drv_sbs_glasses STATIC sbs_glasses/sbs_glasses_config.c sbs_glasses/sbs_glasses_hmd.c
+				       sbs_glasses/sbs_glasses_interface.h
+		)
+	target_link_libraries(drv_sbs_glasses PRIVATE xrt-interfaces aux_util aux_math)
+	list(APPEND ENABLED_HEADSET_DRIVERS sbs_glasses)
+endif()
+
 if(XRT_BUILD_DRIVER_SIMULATED)
 	add_library(
 		drv_simulated STATIC simulated/simulated_controller.c simulated/simulated_hmd.c
