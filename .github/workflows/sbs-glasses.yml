@@ -29,7 +29,7 @@ jobs:
           libxcb libx11 libxrandr
           mesa libglvnd sdl2-compat
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The workspace belongs to the runner user, but the container is root.
       - name: Trust the workspace
